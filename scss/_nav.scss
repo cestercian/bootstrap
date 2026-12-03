@@ -39,6 +39,7 @@ $nav-tabs-tokens: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
 $nav-tabs-tokens: defaults(
   (
+    --nav-tabs-row-gap: .5rem,
     --nav-tabs-border-width: var(--border-width),
     --nav-tabs-border-color: var(--border-color),
     --nav-tabs-border-radius: var(--radius-5),
@@ -173,7 +174,40 @@ $tab-pane-tokens: defaults(
     @include tokens($nav-tabs-tokens);
     // scss-docs-end nav-tabs-css-vars
 
+    // The list shadow paints only the last flex line. An upper line is the
+    // bottom border of each link, so the shared column gap breaks that line.
+    // Keep the same separation as margin, and paint the border across it.
+    // A larger row gap keeps the next line from colliding with this one.
+    row-gap: var(--nav-tabs-row-gap);
+    column-gap: 0;
     box-shadow: inset 0 calc(-1 * var(--nav-tabs-border-width)) 0 var(--nav-tabs-border-color);
+
+    > .nav-item:not(:last-child),
+    > .nav-link:not(:last-child) {
+      margin-inline-end: var(--nav-gap);
+    }
+
+    > .nav-item:not(:last-child) .nav-link,
+    > .nav-link:not(:last-child) {
+      position: relative;
+
+      &::after {
+        position: absolute;
+        inset-inline-start: calc(100% + var(--nav-tabs-border-width));
+        bottom: calc(-1 * var(--nav-tabs-border-width));
+        width: var(--nav-gap);
+        height: var(--nav-tabs-border-width);
+        content: "";
+        background-color: var(--nav-tabs-border-color);
+      }
+
+      // Overlap the link border by 1px so a fractional gap does not open a seam.
+      // Skip the active tab. Its bottom border is the open edge.
+      &:not(.active)::after {
+        inset-inline-start: calc(100% + var(--nav-tabs-border-width) - 1px);
+        width: calc(var(--nav-gap) + 1px);
+      }
+    }
 
     .nav-link {
       border: var(--nav-tabs-border-width) solid transparent;

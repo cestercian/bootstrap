@@ -288,6 +288,15 @@ const eslintConfig = [
     }
   },
 
+  {
+    files: ['scss/tests/**/*.cjs'],
+    languageOptions: {
+      globals: {
+        ...globals.jasmine
+      }
+    }
+  },
+
   // Integration test entry points — browser ESM
   {
     files: [
